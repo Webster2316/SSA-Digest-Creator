@@ -16,6 +16,7 @@ interface Buttons {
 interface ResponseData {
   answer: "Yes" | "No";
   email: string;
+  submittedAt: string;
 }
 
 interface TrackingData {
@@ -38,6 +39,7 @@ export default function Data({
   const [data, setData] = useState<TrackingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filterDuplicates, setFilterDuplicates] = useState(false);
 
   const loadResponses = useCallback(async () => {
     setLoading(true);
@@ -69,6 +71,9 @@ export default function Data({
   useEffect(() => {
     loadResponses();
   }, [loadResponses]);
+
+
+  const displayResponses = filterDuplicates ? data?.responses.filter((response, index, self) => index === self.findIndex((r) => r.email.toLowerCase() === response.email.toLowerCase() && r.answer === response.answer)) ?? [] : data?.responses ?? [];
 
   return (
     <div className="min-h-screen bg-gray-100 p-4">
@@ -164,44 +169,61 @@ export default function Data({
             </div>
 
             <div className="overflow-hidden rounded-lg border bg-white">
-              <div className="border-b px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
                 <h2 className="font-semibold text-gray-800">
                   Individual Responses
                 </h2>
+
+                <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filterDuplicates}
+                    onChange={(e) => setFilterDuplicates(e.target.checked)}
+                    className="accent-indigo-700"
+                  />
+                  Hide duplicate responses
+                </label>
               </div>
 
-              {data.responses.length === 0 ? (
-                <p className="p-6 text-center text-sm text-gray-500">
-                  No responses have been recorded yet.
-                </p>
-              ) : (
+              <div>
+                {/* Column headers */}
+                <div className="hidden sm:grid grid-cols-[1fr_2fr_1.5fr_100px] gap-3 bg-gray-50 px-4 py-3 text-xs font-semibold uppercase text-gray-500">
+                  <span>No.</span>
+                  <span>Email</span>
+                  <span>Submitted At</span>
+                  <span>Answer</span>
+                </div>
+
                 <div className="divide-y">
-                  {data.responses.map((response, index) => (
+                  {displayedResponses.map((response, index) => (
                     <div
                       key={index}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                      className="grid grid-cols-1 sm:grid-cols-[1fr_2fr_1.5fr_100px] gap-2 sm:gap-3 px-4 py-3 items-center"
                     >
-                      <span className="text-sm text-gray-700">
-                        Response {index + 1}
+                      <span className="text-sm text-gray-500">
+                        {index + 1}
                       </span>
 
                       <span className="break-all text-sm text-gray-700">
                         {response.email}
                       </span>
 
+                      <span className="text-sm text-gray-500">
+                        {response.submittedAt}
+                      </span>
+
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          response.answer === "Yes"
+                        className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${response.answer === "Yes"
                             ? "bg-green-100 text-green-800"
                             : "bg-red-100 text-red-800"
-                        }`}
+                          }`}
                       >
                         {response.answer}
                       </span>
                     </div>
                   ))}
                 </div>
-              )}
+              </div>
             </div>
           </>
         )}
