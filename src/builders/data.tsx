@@ -32,6 +32,17 @@ interface ConfirmationDataProps {
   onBack: () => void;
 }
 
+function formatDateTime(date: string) {
+  return new Date(date).toLocaleString("en-SG", {
+    timeZone: "Asia/Singapore",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
 export default function Data({
   button,
   onBack,
@@ -218,7 +229,7 @@ const noCount = displayResponses.filter(
                       </span>
 
                       <span className="text-sm text-gray-500">
-                        {response.submitted_at}
+                        {formatDateTime(response.submitted_at)}
                       </span>
 
                       <span
