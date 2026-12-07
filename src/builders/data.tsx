@@ -195,7 +195,7 @@ export default function Data({
                 </div>
 
                 <div className="divide-y">
-                  {displayedResponses.map((response, index) => (
+                  {displayResponses.map((response, index) => (
                     <div
                       key={index}
                       className="grid grid-cols-1 sm:grid-cols-[1fr_2fr_1.5fr_100px] gap-2 sm:gap-3 px-4 py-3 items-center"
