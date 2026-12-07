@@ -16,7 +16,7 @@ interface Buttons {
 interface ResponseData {
   answer: "Yes" | "No";
   email: string;
-  submittedAt: string;
+  submitted_at: string;
 }
 
 interface TrackingData {
