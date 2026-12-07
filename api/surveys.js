@@ -195,7 +195,7 @@ async function viewResponses(req, res, sql) {
     }
 
     const responses = await sql`
-      SELECT answer, email
+      SELECT answer, email, submitted_at
       FROM survey_responses
       WHERE survey_id = ${surveyId}
       ORDER BY answer
