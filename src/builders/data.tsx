@@ -75,6 +75,15 @@ export default function Data({
 
   const displayResponses = filterDuplicates ? data?.responses.filter((response, index, self) => index === self.findIndex((r) => r.email.toLowerCase() === response.email.toLowerCase() && r.answer === response.answer)) ?? [] : data?.responses ?? [];
 
+const totalCount = displayResponses.length;
+const yesCount = displayResponses.filter(
+  (response) => response.answer === "Yes"
+).length;
+
+const noCount = displayResponses.filter(
+  (response) => response.answer === "No"
+).length;
+
   return (
     <div className="min-h-screen bg-gray-100 p-4">
       <div className="mx-auto max-w-4xl">
@@ -143,7 +152,7 @@ export default function Data({
                   <span className="text-sm">Total Responses</span>
                 </div>
                 <p className="text-3xl font-bold text-indigo-900">
-                  {data.total}
+                  {totalCount}
                 </p>
               </div>
 
@@ -153,7 +162,7 @@ export default function Data({
                   <span className="text-sm">Attending</span>
                 </div>
                 <p className="text-3xl font-bold text-green-700">
-                  {data.yesCount}
+                {yesCount}
                 </p>
               </div>
 
@@ -163,7 +172,7 @@ export default function Data({
                   <span className="text-sm">Not Attending</span>
                 </div>
                 <p className="text-3xl font-bold text-red-600">
-                  {data.noCount}
+                {noCount}
                 </p>
               </div>
             </div>
@@ -209,7 +218,7 @@ export default function Data({
                       </span>
 
                       <span className="text-sm text-gray-500">
-                        {response.submittedAt}
+                        {response.submitted_at}
                       </span>
 
                       <span
