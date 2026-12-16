@@ -1,5 +1,5 @@
 import { useEffect,useState } from "react";
-import { CalendarDays, GraduationCap, BotMessageSquare, Martini,MessageCircleDashedCheck, Settings, MessageSquareQuote, UserShield, StarCheck } from "lucide-react";
+import { CalendarDays, GraduationCap, BotMessageSquare, Martini,MessageCircleDashedCheck, Settings, MessageSquareQuote, UserShield, StarCheck, Megaphone} from "lucide-react";
 import WeeklyDigestBuilder from "./builders/WeeklyDigestBuilder";
 import TrainingBulletinBuilder from "./builders/TrainingBulletinBuilder";
 import AIBulletinBuilder from "./builders/AIBulletinBuilder";
@@ -10,8 +10,9 @@ import AdminBrief from "./builders/adminProgram/ProgramHome";
 import Surveys from "./builders/surveys/Surveys";
 import Sponsorships from "./builders/Sponsors";
 import Buttons from "./builders/confirmationBtn"; 
+import Announcements from "./builders/RSNAnnouncements";
 
-type BuilderKey = "weeklyDigest" | "trainingBulletin" | "AIBulletin" | "events" | "dataManagement" | "postBuilder" | "adminBrief" | "sponsors" | "buttons";
+type BuilderKey = "weeklyDigest" | "trainingBulletin" | "AIBulletin" | "events" | "dataManagement" | "postBuilder" | "adminBrief" | "sponsors" | "buttons" | "announcements";
 const builders: { key: BuilderKey; label: string; icon: any }[] = [
   { key: "weeklyDigest", label: "Weekly Digest", icon: CalendarDays },
   { key: "trainingBulletin", label: "Training Calendar", icon: GraduationCap },
@@ -21,6 +22,7 @@ const builders: { key: BuilderKey; label: string; icon: any }[] = [
   {key: "adminBrief", label: "Admin Brief", icon: UserShield},
 {key: "buttons", label: "RSVP Btn", icon: MessageCircleDashedCheck},
   {key: "sponsors", label: "Sponsors", icon: StarCheck},
+  {key: "announcements", label: "RSN Announcements", icon: Megaphone}
 ];
 
 export default function App() {
@@ -128,6 +130,7 @@ useEffect(() => {
         {builder === "adminBrief" && <AdminBrief />}
         {builder === "buttons" && <Buttons />}
         {builder === "sponsors" && <Sponsorships />} 
+        {builder === "announcements" && <Announcements />} 
      
       </div>
     </div>
