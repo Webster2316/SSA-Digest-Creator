@@ -87,7 +87,7 @@ style="margin: 16px auto;"
 
 <p style="margin:20px 0 0; color:#777; font-size:12px;
          line-height:18px;">
-You will be redirected upon selecting. (Do note that it is a one time click. Please email  to change you confirmation status)
+You will be redirected upon selecting. (Do note that it is a one time click. Please email  to change your confirmation status)
 </p>
 </td>
 </tr>
