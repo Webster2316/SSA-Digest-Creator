@@ -415,7 +415,7 @@ function parseDocuments(block) {
 
 
 function parseAnnouncementsItems(doc) {
-    return Array.from(doc.querySelectorAll('[data-block="awareness-item"]')).map((block) => {
+    return Array.from(doc.querySelectorAll('[data-block="announcements-item"]')).map((block) => {
         const id = block.getAttribute("data-id") || uid();
         const docs = parseDocuments(block);
         const header = block.querySelector('[data-f="header"]')?.textContent.trim() || "";
