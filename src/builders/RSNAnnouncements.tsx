@@ -826,19 +826,9 @@ export default function RSNAnnouncements() {
                                                 onChange={(htmlVal) => updateItem(items, setItems, item.id, { tag: htmlVal })}
                                                 color="navy"
                                                 label="Add optional tag block"
-                                            />
-                                            <label className="flex items-center gap-2 text-sm">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={item.showNotice}
-                                                    onChange={(e) =>
-                                                        updateItem(items, setItems, item.id, {
-                                                            showNotice: e.target.checked,
-                                                        })
-                                                    }
-                                                />
-                                                Add notice box
-                                            </label>
+                                               />
+                                          
+                                    
                                         </div>
 
                                     ))}
