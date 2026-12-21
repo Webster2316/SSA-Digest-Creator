@@ -39,7 +39,7 @@ const STATUS_PRESETS = {
     New: { label: "New", color: "#d6ce5a" },
     forNoting: { label: "For Noting", color: "#6b7280" },
 }
-const defaultAnnoucements = () => [
+const defaultAnnouncements  = () => [
     makeItem({
         title: "",
         status: "New",
