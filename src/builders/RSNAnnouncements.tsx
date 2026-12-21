@@ -17,8 +17,17 @@ const FONT = "'Yu Gothic UI','Yu Gothic','Meiryo','Segoe UI',Arial,sans-serif";
 
 function makeItem(overrides = {}) {
     return Object.assign(
-        { id: uid(), header: "", body: "", tag: null, status: "", statusColor: "", statusCustom: "", isPreset: false, subItems: [], docs: [] },
-        overrides
+        {
+            id: uid(),
+            title: "",
+            status: "",
+            statusColor: "",
+            statusCustom: "",
+            body: "",
+            tag: null,
+            docs: [],
+            ...overrides,
+        }
     );
 }
 
@@ -26,14 +35,15 @@ function makeItem(overrides = {}) {
 const STATUS_PRESETS = {
     Ongoing: { label: "Ongoing", color: "#f59e0b" },
     Completed: { label: "Completed", color: "#10b981" },
-    ITP: { label: "Invitation to Participate", color: "#1b75bc" },
+    ITP: { label: "Invitation to Participate", color: "#" },
+    New: { label: "New", color: "#d6ce5a" },
     forNoting: { label: "For Noting", color: "#6b7280" },
 }
-const defaultItems = () => [
+const defaultAnnoucements = () => [
     makeItem({
-        header: "",
-        body: "",
-        isPreset: true,
+        title: "",
+        status: "New",
+        statusColor: "#16865c",
     }),
 ];
 
@@ -181,15 +191,12 @@ function StatusBadgePicker({ item, onChange }) {
 
     const handleStatusChange = (e) => {
         const value = e.target.value;
-        const patch = { status: value };
-        if (value && value !== "custom" && !item.statusColor) {
-            patch.statusColor = STATUS_PRESETS[value]?.color || "";
-        }
-        if (!value) {
-            patch.statusColor = "";
-            patch.statusCustom = "";
-        }
-        onChange(patch);
+
+        onChange({
+            status: value,
+            statusColor: STATUS_PRESETS[value]?.color || "",
+            statusCustom: value === "custom" ? item.statusCustom : "",
+        });
     };
 
     return (
@@ -199,6 +206,7 @@ function StatusBadgePicker({ item, onChange }) {
                 <option value="Ongoing">Ongoing</option>
                 <option value="Completed">Completed</option>
                 <option value="ITP">Invitation to Participate</option>
+                <option value="New">New</option>
                 <option value="forNoting">For Noting</option>
                 <option value="custom">Custom</option>
             </select>
@@ -227,141 +235,66 @@ function StatusBadgePicker({ item, onChange }) {
 }
 // ---------- HTML builders ----------
 
-function buildAwarenessSubItemHTML(item) {
-    const tagHtml = renderTagBlockHTML(item.tag, "navy", `awareness-subitem-tag-${item.id}`);
-    const docsHtml = renderDocumentsHTML(item.docs || []);
-    const badgeCell = renderStatusBadgeHTML(item, FONT, 10);
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-block="awareness-subitem" data-id="${esc(item.id)}" data-status="${esc(item.status || "")}" data-status-color="${esc(item.statusColor || "")}" data-status-custom="${esc(item.statusCustom || "")}">
-<tr><td style="padding:0 0 14px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td align="left" valign="top" style="padding:0 0 8px 0"><p data-f="subheader" style="margin:0;font-family:${FONT};font-size:17px;line-height:23px;font-weight:bold;color:#262261;">${esc(item.header)}</p></td>
-${badgeCell}
-</tr></table>
-<div data-f="subbody" style="font-family:${FONT};font-size:14px;line-height:24px;color:#2d3748;">${convertContentForEmail(item.body)}</div>
 
-${docsHtml}
-${tagHtml}
-</td></tr>
-</table>`;
-}
+function buildAnnouncementHTML(item) {
+    const statusLabel = getStatusLabel(item);
 
-function buildAwarenessItemHTML(item) {
-    const tagHtml = renderTagBlockHTML(item.tag, "navy", `awareness-tag-${item.id}`);
-    const docsHtml = renderDocumentsHTML(item.docs || []);
-    const badgeCell = renderStatusBadgeHTML(item, FONT, 14);
-    const subItemsHtml = (item.subItems || []).map(buildAwarenessSubItemHTML).join("\n");
-    const subItemsBlock = subItemsHtml
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-block="awareness-subitems"><tr><td style="padding:4px 0 0 0">
-${subItemsHtml}
-</td></tr></table>`
-        : "";
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-block="awareness-item" data-id="${esc(item.id)}" data-status="${esc(item.status || "")}" data-status-color="${esc(item.statusColor || "")}" data-status-custom="${esc(item.statusCustom || "")}">
-<tr><td style="padding:0 0 14px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td align="left" valign="top" style="padding:0 0 14px 0"><p data-f="header" style="margin:0;font-family:${FONT};font-size:22px;line-height:28px;font-weight:bold;color:#1b75bc;">${esc(item.header)}</p></td>
-${badgeCell}
-</tr></table>
-<div data-f="body" style="font-family:${FONT};font-size:14px;line-height:24px;color:#2d3748;">${convertContentForEmail(item.body)}</div>
-${docsHtml}
-
-${tagHtml}
-${subItemsBlock}
-</td></tr>
-</table>`;
-}
-
-function buildTrainingItemHTML(item) {
-    const docsHtml = renderDocumentsHTML(item.docs || []);
-    const partnershipHtml = (item.partnershipLine || "").trim()
-        ? `<p data-f="partnership" style="margin:0 0 14px 0;font-family:${FONT};font-size:14px;line-height:22px;font-style:italic;color:#5f6b7a;">${esc(item.partnershipLine)}</p>`
+    const statusHTML = statusLabel
+        ? `<span class="status"
+            style="background-color:${esc(
+            item.statusColor ||
+            STATUS_PRESETS[item.status]?.color ||
+            "#262261"
+        )}">
+            ${esc(statusLabel)}
+           </span>`
         : "";
 
-    const tagHtml = renderTagBlockHTML(
-        item.summaryTag,
-        "blue",
-        `training-tag-${item.id}`
-    );
+    const noticeHTML =
+        item.showNotice && item.notice.trim()
+            ? `
+                <div class="notice">
+                    ${convertContentForEmail(item.notice)}
+                </div>
+            `
+            : "";
 
-    const badgeCell = renderStatusBadgeHTML(item, FONT, 14);
+    const docsHTML = renderDocumentsHTML(item.docs || []);
 
     return `
-<table
-  role="presentation"
-  width="100%"
-  cellpadding="0"
-  cellspacing="0"
-  border="0"
-  data-block="training-item"
-  data-id="${esc(item.id)}"
-  data-status="${esc(item.status || "")}"
-  data-status-color="${esc(item.statusColor || "")}"
-  data-status-custom="${esc(item.statusCustom || "")}"
->
-  <tr>
-    <td style="padding:0 0 14px 0">
+        <article class="content-card"
+            data-id="${esc(item.id)}">
 
-      <table
-        role="presentation"
-        width="100%"
-        cellpadding="0"
-        cellspacing="0"
-        border="0"
-      >
-        <tr>
-          <td
-            align="left"
-            valign="top"
-            style="padding:0 0 10px 0"
-          >
-            <p
-              data-f="name"
-              style="margin:0;font-family:${FONT};font-size:17px;line-height:23px;font-weight:bold;color:#262261;"
-            >
-              ${esc(item.name)}
-            </p>
-          </td>
+            <button
+                class="article-toggle"
+                type="button"
+                aria-expanded="false">
 
-          ${badgeCell}
-        </tr>
-      </table>
+                <div class="article-heading">
+                    <h3>${esc(item.title)}</h3>
 
-      ${partnershipHtml}
+                    ${statusHTML}
 
-      <div
-        data-f="body"
-        style="font-family:${FONT};font-size:14px;line-height:24px;color:#2d3748;"
-      >
-        ${convertContentForEmail(item.body)}
-      </div>
-      ${docsHtml}
-      ${tagHtml}
+                    <span class="dropdown-icon">
+                        &#9662;
+                    </span>
+                </div>
+            </button>
 
-    </td>
-  </tr>
-</table>`;
+            <div class="article-content">
+
+                <div class="article-body">
+                    ${convertContentForEmail(item.body)}
+                </div>
+
+                ${noticeHTML}
+
+                ${docsHTML}
+
+            </div>
+        </article>
+    `;
 }
-
-function buildAdoptionItemHTML(item) {
-    const tagHtml = renderTagBlockHTML(item.tag, item.color || "navy", `adoption-tag-${item.id}`);
-    const docsHtml = renderDocumentsHTML(item.docs || []);
-    const badgeCell = renderStatusBadgeHTML(item, FONT, 14);
-
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" data-block="adoption-item" data-id="${esc(item.id)}" data-color="${esc(item.color || "navy")}" data-status="${esc(item.status || "")}" data-status-color="${esc(item.statusColor || "")}" data-status-custom="${esc(item.statusCustom || "")}">
-  <tr>
-  <td style="padding:0 0 6px 0">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-  <td align="left" valign="top" style="padding:0 0 14px 0"><p data-f="header" style="margin:0;font-family:${FONT};font-size:22px;line-height:28px;font-weight:bold;color:#1b75bc;">${esc(item.header)}</p></td>
-  ${badgeCell}
-  </tr></table>
-  <div data-f="body" style="font-family:${FONT};font-size:14px;line-height:24px;color:#2d3748;">${convertContentForEmail(item.body)}</div>
-
-  ${docsHtml}
-  ${tagHtml}
-  </td>
-  </tr>
-  </table>`;
-}
-
 function renderDocumentsHTML(docs = []) {
     if (!docs.length) return "";
 
@@ -385,69 +318,88 @@ function renderDocumentsHTML(docs = []) {
 }
 function buildFullHTML({
     issueTag,
-   items,
+    bannerUrl,
+    items,
+    footerText,
 }) {
-    const itemHtml = items.map(buildAwarenessItemHTML).join("\n\n");
+    const announcementsHTML = items
+        .map(buildAnnouncementHTML)
+        .join("\n");
 
-    return normalizeLinksForEmail(`<!doctype html>
+    return `
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SSA AI Bulletin</title>
-<style>
-body,table,td,p,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}
-table,td{mso-table-lspace:0pt;mso-table-rspace:0pt;}
-img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none;display:block;}
-table{border-collapse:collapse;}
-body{margin:0!important;padding:0!important;width:100%!important;background-color:#eef2f5;font-family:${FONT};}
-a{text-decoration:none;}
-</style>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0" />
+
+    <title>Maritime Career Compass</title>
+
+    <style>
+        /* Your new bulletin CSS goes here */
+    </style>
+    <script>
+    document.querySelectorAll(".article-toggle").forEach((button) => {
+
+        button.addEventListener("click", () => {
+
+            const content = button.nextElementSibling;
+
+            const isOpen = content.classList.toggle("show");
+
+            button.classList.toggle("active", isOpen);
+
+            button.setAttribute("aria-expanded", isOpen);
+
+        });
+
+    });
+<\/script>
 </head>
-<body style="margin:0;padding:0;background-color:#eef2f5">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef2f5" style="width:100%;background-color:#eef2f5">
-<tr><td align="center" valign="top" style="padding:30px 10px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-container" bgcolor="#ffffff" style="width:100%;max-width:680px;margin:0 auto;background-color:#ffffff;border:1px solid #d4dde8;">
 
-<tr><td align="center" valign="middle" bgcolor="#e4e7f2" style="background-color:#e4e7f2;padding:0">
-<img src="https://raw.githubusercontent.com/Webster2316/AI_Bulletin_Draft/refs/heads/main/Banner3.png" width="680" height="183" alt="SSA AI bulletin Banner" class="banner-image" style="display:block;width:100%;height:auto;max-width:680px;border:0;" />
-</td></tr>
+<body>
 
-<tr><td align="left" valign="top" bgcolor="#1b76bc" class="issue-padding" style="padding:22px 24px;background-color:#1b76bc">
-<p class="issue-title" data-f="issue-tag" style="margin:0;font-family:${FONT};font-size:23px;line-height:34px;font-weight:bold;color:#ffffff;">${esc(issueTag)}</p>
-</td></tr>
+    <div class="newsletter">
 
-<tr><td bgcolor="#262261" align="center" style="padding:10px 16px;background-color:#262261;font-family:${FONT};font-size:18px;line-height:24px;text-align:center;font-weight:bold;color:#ffffff;">Awareness</td></tr>
-<tr><td align="left" valign="top" bgcolor="#ffffff" class="content-padding" style="padding:22px 24px 0 24px;background-color:#ffffff" data-section="awareness">
-${awarenessHtml}
-</td></tr>
-${dividerRow()}
+        <img
+            class="banner"
+            src="${esc(bannerUrl)}"
+            alt="Maritime Career Compass banner"
+        />
 
-<tr><td bgcolor="#1b75bc" align="center" style="padding:10px 16px;background-color:#1b75bc;font-family:${FONT};font-size:18px;line-height:24px;text-align:center;font-weight:bold;color:#ffffff;">Training</td></tr>
-<tr><td align="left" valign="top" bgcolor="#ffffff" class="content-padding" style="padding:22px 24px 0 24px;background-color:#ffffff" data-section="training">
-${trainingHtml}
-</td></tr>
-${dividerRow()}
+        <p class="issue">
+            ${esc(issueTag)}
+        </p>
 
-<tr><td bgcolor="#810e17" align="center" style="padding:10px 16px;background-color:#810e17;font-family:${FONT};font-size:18px;line-height:24px;text-align:center;font-weight:bold;color:#ffffff;">Adoption</td></tr>
-<tr><td align="left" valign="top" bgcolor="#ffffff" class="content-padding" style="padding:22px 24px 28px 24px;background-color:#ffffff" data-section="adoption">
-${adoptionHtml}
-</td></tr>
+        <main>
+            <section class="content-section"
+                id="Announcements">
 
-<tr><td align="center" bgcolor="#262261" style="padding:22px;background-color:#262261;font-family:${FONT};font-size:12px;line-height:20px;color:#dbe7f4;">
-<p style="margin:0;font-family:${FONT};font-size:14px;line-height:20px;font-weight:bold;color:#ffffff;">Singapore Shipping Association</p>
-<p style="margin:4px 0 12px 0;font-family:${FONT};font-size:12px;line-height:20px;color:#dbe7f4;">The bulletin is issued to recognise the member's participation in the AI Training Series and formally acknowledge them as the company's AI Champion. The AI Champion will serve as a focal point within the company to promote awareness, encourage practical adoption of AI tools, and support the sharing of knowledge and good practices in the workplace.</p>
-<p style="margin:0;font-family:${FONT};font-size:12px;line-height:20px;color:#dbe7f4;">
-  If you wish to unsubscribe, please email <a href="mailto:nurqistina@ssa.org.sg" style="color:#dbe7f4;text-decoration:underline;">nurqistina@ssa.org.sg</a>.</p>
-</td></tr>
+                <h2>Announcements</h2>
 
-</table>
-</td></tr>
-</table>
+                ${announcementsHTML}
+
+            </section>
+        </main>
+
+        <footer>
+            <strong>Maritime Career Compass</strong>
+
+            <p>${footerText}</p>
+        </footer>
+
+    </div>
+
+    <script>
+        /* Your dropdown JavaScript goes here */
+    <\/script>
+
 </body>
-</html>`);
+</html>
+`;
 }
-
 // ---------- parse hand-edited HTML back into state ----------
 function parseDocuments(block) {
     const docsEl = block.querySelector('[data-f="docs"]');
@@ -462,24 +414,8 @@ function parseDocuments(block) {
     }));
 }
 
-function parseAwarenessSubItems(block) {
-    return Array.from(block.querySelectorAll('[data-block="awareness-subitem"]')).map((sub) => {
-        const id = sub.getAttribute("data-id") || uid();
-        const docs = parseDocuments(block);
-        const header = sub.querySelector('[data-f="subheader"]')?.textContent.trim() || "";
-        const bodyEl = sub.querySelector('[data-f="subbody"]');
-        if (bodyEl) convertEmailTablesToBullets(bodyEl);
-        const body = bodyEl ? bodyEl.innerHTML.trim() : "";
-        const tagField = sub.querySelector(`[data-field="awareness-subitem-tag-${id}"]`);
-        const tag = tagField ? tagField.querySelector("td")?.innerHTML.trim() || null : null;
-        const status = sub.getAttribute("data-status") || "";
-        const statusColor = sub.getAttribute("data-status-color") || "";
-        const statusCustom = sub.getAttribute("data-status-custom") || "";
-        return { id, header, body, tag, status, statusColor, statusCustom, docs };
-    });
-}
 
-function parseAwarenessItems(doc) {
+function parseAnnouncementsItems(doc) {
     return Array.from(doc.querySelectorAll('[data-block="awareness-item"]')).map((block) => {
         const id = block.getAttribute("data-id") || uid();
         const docs = parseDocuments(block);
@@ -494,72 +430,6 @@ function parseAwarenessItems(doc) {
         const statusCustom = block.getAttribute("data-status-custom") || "";
         const subItems = parseAwarenessSubItems(block);
         return { id, header, body, tag, status, statusColor, statusCustom, isPreset: false, subItems, docs };
-    });
-}
-
-function parseTrainingItems(doc) {
-    return Array.from(doc.querySelectorAll('[data-block="training-item"]')).map((block) => {
-        const id = block.getAttribute("data-id") || uid();
-        const docs = parseDocuments(block);
-        const name = block.querySelector('[data-f="name"]')?.textContent.trim() || "";
-        const partnershipLine = block.querySelector('[data-f="partnership"]')?.textContent.trim() || "";
-        const bodyEl = block.querySelector('[data-f="body"]');
-        if (bodyEl) convertEmailTablesToBullets(bodyEl);
-        const body = bodyEl ? bodyEl.innerHTML.trim() : "";
-        const tagField = block.querySelector(`[data-field="training-tag-${id}"]`);
-        const status = block.getAttribute("data-status") || "";
-        const statusColor = block.getAttribute("data-status-color") || "";
-        const statusCustom = block.getAttribute("data-status-custom") || "";
-        const summaryTag = tagField ? tagField.querySelector("td")?.innerHTML.trim() || null : null;
-        return { id, name, partnershipLine, status, statusColor, statusCustom, body, summaryTag, docs };
-    });
-}
-
-function parseAdoptionItems(doc) {
-    return Array.from(
-        doc.querySelectorAll('[data-block="adoption-item"]')
-    ).map((block) => {
-        const id = block.getAttribute("data-id") || uid();
-
-        const header =
-            block.querySelector('[data-f="header"]')?.textContent.trim() || "";
-        const docs = parseDocuments(block);
-        const bodyEl = block.querySelector('[data-f="body"]');
-
-        if (bodyEl) {
-            convertEmailTablesToBullets(bodyEl);
-        }
-
-        const body = bodyEl
-            ? bodyEl.innerHTML.trim()
-            : "";
-
-        const tagField = block.querySelector(
-            `[data-field="adoption-tag-${id}"]`
-        );
-
-        const tag = tagField
-            ? tagField.querySelector("td")?.innerHTML.trim() || null
-            : null;
-
-        const color =
-            block.getAttribute("data-color") || "navy";
-        const status = block.getAttribute("data-status") || "";
-        const statusColor = block.getAttribute("data-status-color") || "";
-        const statusCustom = block.getAttribute("data-status-custom") || "";
-
-        return {
-            id,
-            header,
-            body,
-            tag,
-            color,
-            status,
-            statusColor,
-            statusCustom,
-            isPreset: false,
-            docs,
-        };
     });
 }
 
@@ -650,10 +520,10 @@ function DocumentsField({
 }
 // ---------- main component ----------
 
-export default function AIBulletinBuilder() {
-    const [tab, setTab] = useState("awareness");
+export default function RSNAnnouncements() {
+    const [tab, setTab] = useState("announcements");
     const [issueTag, setIssueTag] = useState("Issue 04 | Sep 2026");
-    const [items, setItems] = useState(defaultItems);
+    const [items, setItems] = useState(defaultAnnouncements);
     const [loaded, setLoaded] = useState(false);
     const [saveStatus, setSaveStatus] = useState("idle");
     const [copied, setCopied] = useState(false);
@@ -682,19 +552,15 @@ export default function AIBulletinBuilder() {
                             setCollapsedItem(data.collapsedItem);
                         }
                         if (data.items) {
-                            setAwarenessItems(
-                                data.items.map((it) =>
-                                    makeItem({
-                                        ...it,
-                                    })
-                                )
-                            );
+                          setItems(
+                            data.items.map((it) => makeItem(it))
+                          );
                         }
                         if (typeof data.rawHtmlEdit === "string") setRawHtmlEdit(data.rawHtmlEdit);
                     }
                 }
             } catch (e) {
-                console.error("Failed to load saved AI bulletin:", e);
+                console.error("Failed to load saved Announcements bulletin:", e);
             }
             setLoaded(true);
         })();
@@ -726,7 +592,7 @@ export default function AIBulletinBuilder() {
                 }
 
             } catch (e) {
-                console.error("Failed to save AI bulletin:", e);
+                console.error("Failed to save Announcements bulletin:", e);
                 setSaveStatus("error");
             }
         }, 700);
@@ -779,7 +645,9 @@ export default function AIBulletinBuilder() {
 
     const generatedHtml = buildFullHTML({
         issueTag,
+        bannerUrl,
         items,
+        footerText,
     });
     const isEdited = rawHtmlEdit !== null;
     const html = isEdited ? rawHtmlEdit : generatedHtml;
@@ -851,7 +719,7 @@ export default function AIBulletinBuilder() {
                             className="h-8 w-auto"
                         />
                         <h1 className="text-xl font-bold text-indigo-900">
-                            AI Bulletin Builder
+                            RSN Announcements Bulletin Builder
                         </h1>
                     </div>
 
@@ -959,8 +827,20 @@ export default function AIBulletinBuilder() {
                                                 color="navy"
                                                 label="Add optional tag block"
                                             />
-
+                                            <label className="flex items-center gap-2 text-sm">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={item.showNotice}
+                                                    onChange={(e) =>
+                                                        updateItem(items, setItems, item.id, {
+                                                            showNotice: e.target.checked,
+                                                        })
+                                                    }
+                                                />
+                                                Add notice box
+                                            </label>
                                         </div>
+
                                     ))}
                                     <button
                                         onClick={() => setItems([...items, makeItem()])}
