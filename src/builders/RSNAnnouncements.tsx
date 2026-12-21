@@ -370,7 +370,7 @@ function buildFullHTML({
     }
 
     main {
-      padding: 28px;
+        padding: 0 28px 28px;
     }
 
     .content-section {
