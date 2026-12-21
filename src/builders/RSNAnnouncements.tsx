@@ -391,7 +391,12 @@ function buildFullHTML({
       margin-bottom: 24px;
       border-bottom: 1px solid #e5e7eb;
     }
-
+    
+    .content-card:last-child {
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-bottom: none;
+    }
     /* Dropdown header */
 
     .article-toggle {
