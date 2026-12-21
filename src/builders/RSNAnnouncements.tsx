@@ -386,7 +386,12 @@ function buildFullHTML({
         <footer>
             <strong>Maritime Career Compass</strong>
 
-            <p>${footerText}</p>
+            <p> 
+            This announcement is issued as part of the joint Programme organised
+            by the Republic of Singapore Navy (RSN), Maritime and Port Authority
+            of Singapore (MPA), Singapore Maritime Officers' Union (SMOU), and
+            Singapore Shipping Association (SSA).
+        </p>
         </footer>
 
     </div>
