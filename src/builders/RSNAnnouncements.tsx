@@ -318,10 +318,9 @@ function renderDocumentsHTML(docs = []) {
 }
 function buildFullHTML({
     issueTag,
-    bannerUrl,
     items,
-    footerText,
 }) {
+    const bannerUrl = "https://raw.githubusercontent.com/Webster2316/AI_Bulletin_Draft/refs/heads/main/Banner7.png";
     const announcementsHTML = items
         .map(buildAnnouncementHTML)
         .join("\n");
