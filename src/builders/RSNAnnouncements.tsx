@@ -644,9 +644,7 @@ export default function RSNAnnouncements() {
 
     const generatedHtml = buildFullHTML({
         issueTag,
-        bannerUrl,
         items,
-        footerText,
     });
     const isEdited = rawHtmlEdit !== null;
     const html = isEdited ? rawHtmlEdit : generatedHtml;
