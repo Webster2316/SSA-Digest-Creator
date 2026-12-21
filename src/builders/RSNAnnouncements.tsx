@@ -385,21 +385,10 @@ function renderDocumentsHTML(docs = []) {
 }
 function buildFullHTML({
     issueTag,
-    awarenessItems,
-    trainingSectionTitle,
-    trainingItems,
-    adoptionItems,
+   items,
 }) {
-    const awarenessHtml = awarenessItems.map(buildAwarenessItemHTML).join("\n\n");
-    const trainingItemsHtml = trainingItems.map(buildTrainingItemHTML).join("\n\n");
-    const trainingSectionTitleHtml = (trainingSectionTitle || "").trim()
-        ? `<p data-f="training-section-title" style="margin:0 0 14px 0;font-family:${FONT};font-size:22px;line-height:28px;font-weight:bold;color:#1b75bc;">${esc(trainingSectionTitle)}</p>`
-        : "";
-    const trainingHtml = `${trainingSectionTitleHtml}\n${trainingItemsHtml}`;
+    const itemHtml = items.map(buildAwarenessItemHTML).join("\n\n");
 
-    const adoptionHtml = adoptionItems
-        .map(buildAdoptionItemHTML)
-        .join("\n\n");
     return normalizeLinksForEmail(`<!doctype html>
 <html lang="en">
 <head>
@@ -580,13 +569,12 @@ function parseHtmlToState(htmlStr) {
     const issueTagEl = doc.querySelector('[data-f="issue-tag"]');
     const issueTag = issueTagEl ? issueTagEl.textContent.trim() : "";
 
-    const awarenessItems = parseAwarenessItems(doc);
+    const items = parseItems(doc);
 
 
     return {
         issueTag,
-
-        awarenessItems,
+        items,
 
     };
 }
@@ -675,7 +663,7 @@ export default function AIBulletinBuilder() {
     const { confirmDelete, deleteModal } = useConfirmDelete();
     const [collapsedItem, setCollapsedItem] = useState<Record<string, boolean>>({});
     const [docModalTarget, setDocModalTarget] = useState<{
-        type: "awareness";
+        type: "Item";
         id: string;
         parentId?: string;
     } | null>(null);
@@ -693,12 +681,11 @@ export default function AIBulletinBuilder() {
                         if (data.collapsedItem) {
                             setCollapsedItem(data.collapsedItem);
                         }
-                        if (data.awarenessItems) {
+                        if (data.items) {
                             setAwarenessItems(
-                                data.awarenessItems.map((it) =>
-                                    makeAwarenessItem({
+                                data.items.map((it) =>
+                                    makeItem({
                                         ...it,
-                                        subItems: (it.subItems || []).map((s) => makeAwarenessSubItem(s)),
                                     })
                                 )
                             );
@@ -725,7 +712,7 @@ export default function AIBulletinBuilder() {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         issueTag,
-                        awarenessItems,
+                        items,
                         collapsedItem,
                         rawHtmlEdit,
                         builtHtml: html,
@@ -747,7 +734,7 @@ export default function AIBulletinBuilder() {
         return () => clearTimeout(t);
     }, [
         issueTag,
-        awarenessItems,
+        items,
         collapsedItem,
         rawHtmlEdit,
         loaded,
@@ -775,9 +762,9 @@ export default function AIBulletinBuilder() {
 
         const { type, id, parentId } = docModalTarget;
 
-        if (type === "awareness") {
-            setAwarenessItems(
-                awarenessItems.map((item) =>
+        if (type === "Item") {
+            setItems(
+                items.map((item) =>
                     item.id === id
                         ? {
                             ...item,
@@ -792,7 +779,7 @@ export default function AIBulletinBuilder() {
 
     const generatedHtml = buildFullHTML({
         issueTag,
-        awarenessItems,
+        items,
     });
     const isEdited = rawHtmlEdit !== null;
     const html = isEdited ? rawHtmlEdit : generatedHtml;
@@ -816,7 +803,7 @@ export default function AIBulletinBuilder() {
         try {
             const parsed = parseHtmlToState(html);
             const foundAnything =
-                parsed.awarenessItems.length ||
+                parsed.items.length ||
                 parsed.issueTag;
             if (!foundAnything) {
                 setSyncMessage({
@@ -826,8 +813,8 @@ export default function AIBulletinBuilder() {
                 return;
             }
             setIssueTag(parsed.issueTag || issueTag);
-            setAwarenessItems(
-                parsed.awarenessItems.map((it) =>
+            setItems(
+                parsed.items.map((it) =>
                     makeAwarenessItem({
                         ...it,
                         subItems: (it.subItems || []).map((s) => makeAwarenessSubItem(s)),
@@ -908,7 +895,7 @@ export default function AIBulletinBuilder() {
 
                             {tab === "awareness" && (
                                 <div className="space-y-4">
-                                    {awarenessItems.map((item, i) => (
+                                    {items.map((item, i) => (
                                         <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                                             <div className="flex justify-between items-center mb-2">
                                                 <span className="text-xs font-semibold text-indigo-700">
@@ -917,14 +904,14 @@ export default function AIBulletinBuilder() {
                                                 </span>
                                                 <MoveButtons
                                                     index={i}
-                                                    length={awarenessItems.length}
-                                                    onMove={(index, dir) => move(awarenessItems, setAwarenessItems, index, dir)}
+                                                    length={items.length}
+                                                    onMove={(index, dir) => move(items, setItems, index, dir)}
                                                     onRemove={() =>
                                                         confirmDelete({
                                                             itemType: "awareness item",
                                                             itemName: item.header,
                                                             action: () =>
-                                                                setAwarenessItems((prev) =>
+                                                                setItems((prev) =>
                                                                     prev.filter((x) => x.id !== item.id)
                                                                 ),
                                                         })
@@ -936,139 +923,47 @@ export default function AIBulletinBuilder() {
                                                 <input
                                                     className={inputCls}
                                                     value={item.header}
-                                                    onChange={(e) => updateItem(awarenessItems, setAwarenessItems, item.id, { header: e.target.value })}
+                                                    onChange={(e) => updateItem(items, setItems, item.id, { header: e.target.value })}
                                                 />
                                             </Field>
                                             <StatusBadgePicker
                                                 item={item}
-                                                onChange={(patch) => updateItem(awarenessItems, setAwarenessItems, item.id, patch)}
+                                                onChange={(patch) => updateItem(items, setItems, item.id, patch)}
                                             />
                                             <Field label="Body">
                                                 <RichTextEditor
                                                     value={item.body}
-                                                    onChange={(htmlVal) => updateItem(awarenessItems, setAwarenessItems, item.id, { body: htmlVal })}
+                                                    onChange={(htmlVal) => updateItem(items, setItems, item.id, { body: htmlVal })}
                                                 />
                                             </Field>
                                             <DocumentsField
                                                 docs={item.docs || []}
                                                 onChange={(docs) =>
                                                     updateItem(
-                                                        awarenessItems,
-                                                        setAwarenessItems,
+                                                        items,
+                                                        setItems,
                                                         item.id,
                                                         { docs }
                                                     )
                                                 }
                                                 onAdd={() =>
                                                     setDocModalTarget({
-                                                        type: "awareness",
+                                                        type: "Item",
                                                         id: item.id,
                                                     })
                                                 }
                                             />
                                             <TagBlock
                                                 value={item.tag}
-                                                onChange={(htmlVal) => updateItem(awarenessItems, setAwarenessItems, item.id, { tag: htmlVal })}
+                                                onChange={(htmlVal) => updateItem(items, setItems, item.id, { tag: htmlVal })}
                                                 color="navy"
                                                 label="Add optional tag block"
                                             />
 
-                                            {/* ---- Sub-items (nested under the main item, dark/navy header like Training) ---- */}
-                                            <div className="mt-4 pl-4 border-l-2 border-indigo-200 space-y-3">
-                                                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                                    Sub-items
-                                                </p>
-
-                                                {(item.subItems || []).map((sub, si) => (
-                                                    <div key={sub.id} className="border border-gray-200 rounded-lg p-3 bg-white">
-                                                        <div className="flex justify-between items-center mb-2">
-                                                            <span className="text-xs font-semibold text-slate-700">
-                                                                {sub.header.trim() || `Sub-item ${si + 1} (untitled)`}
-                                                            </span>
-                                                            <div className="flex items-center gap-1">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => toggleCollapsed(sub.id)}
-                                                                    className="px-2 py-1 text-xs rounded hover:bg-gray-100 text-gray-500"
-                                                                >
-                                                                    {collapsedItem[sub.id] ? "Expand" : "Collapse"}
-                                                                </button>
-                                                                <MoveButtons
-                                                                    index={si}
-                                                                    length={item.subItems.length}
-                                                                    onMove={(index, dir) => moveSubItem(item, index, dir)}
-                                                                    onRemove={() =>
-                                                                        confirmDelete({
-                                                                            itemType: "awareness sub-item",
-                                                                            itemName: sub.header,
-                                                                            action: () =>
-                                                                                removeSubItem(item, sub.id),
-                                                                        })
-                                                                    }
-                                                                />
-                                                            </div>
-                                                        </div>
-
-                                                        {!collapsedItem[sub.id] && (
-                                                            <>
-                                                                <Field label="Sub-item header">
-                                                                    <input
-                                                                        className={inputCls}
-                                                                        value={sub.header}
-                                                                        onChange={(e) => updateSubItem(item, sub.id, { header: e.target.value })}
-                                                                    />
-                                                                </Field>
-
-                                                                <StatusBadgePicker
-                                                                    item={sub}
-                                                                    onChange={(patch) => updateSubItem(item, sub.id, patch)}
-                                                                />
-
-                                                                <Field label="Body">
-                                                                    <RichTextEditor
-                                                                        value={sub.body}
-                                                                        onChange={(htmlVal) => updateSubItem(item, sub.id, { body: htmlVal })}
-                                                                    />
-                                                                </Field>
-                                                                <DocumentsField
-                                                                    docs={sub.docs || []}
-                                                                    onChange={(docs) =>
-                                                                        updateSubItem(
-                                                                            item,
-                                                                            sub.id,
-                                                                            { docs }
-                                                                        )
-                                                                    }
-                                                                    onAdd={() =>
-                                                                        setDocModalTarget({
-                                                                            type: "awareness-subitem",
-                                                                            id: sub.id,
-                                                                            parentId: item.id,
-                                                                        })
-                                                                    }
-                                                                />
-                                                                <TagBlock
-                                                                    value={sub.tag}
-                                                                    onChange={(htmlVal) => updateSubItem(item, sub.id, { tag: htmlVal })}
-                                                                    color="navy"
-                                                                    label="Add optional tag block"
-                                                                />
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                ))}
-
-                                                <button
-                                                    onClick={() => addSubItem(item)}
-                                                    className="flex items-center gap-1.5 text-xs text-slate-600 font-medium hover:text-slate-900"
-                                                >
-                                                    <Plus size={14} /> Add sub-item
-                                                </button>
-                                            </div>
                                         </div>
                                     ))}
                                     <button
-                                        onClick={() => setAwarenessItems([...awarenessItems, makeAwarenessItem()])}
+                                        onClick={() => setItems([...items, makeItem()])}
                                         className="flex items-center gap-1.5 text-sm text-indigo-700 font-medium hover:text-indigo-900"
                                     >
                                         <Plus size={16} /> Add awareness item
