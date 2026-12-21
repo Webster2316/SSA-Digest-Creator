@@ -335,10 +335,237 @@ function buildFullHTML({
         content="width=device-width, initial-scale=1.0" />
 
     <title>Maritime Career Compass</title>
-
     <style>
-        /* Your new bulletin CSS goes here */
-    </style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #eef2f5;
+      color: #2d3748;
+      font-family: "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", Arial, sans-serif;
+      line-height: 1.7;
+    }
+
+    .newsletter {
+      max-width: 900px;
+      margin: 32px auto;
+      background: #fff;
+      border: 1px solid #d4dde8;
+    }
+
+    .banner {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .issue {
+      margin: 0;
+      padding: 20px 28px;
+      background: #f2f5fe;
+      color: #244c52;
+      font-size: 1.45rem;
+    }
+
+    main {
+      padding: 28px;
+    }
+
+    .content-section {
+      margin-bottom: 34px;
+    }
+
+    .content-section > h2 {
+      margin: 0 -28px 22px;
+      padding: 10px 20px;
+      background: #262261;
+      color: #fff;
+      text-align: center;
+      font-size: 1.15rem;
+    }
+
+    .content-card {
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    /* Dropdown header */
+
+    .article-toggle {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .article-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    h3 {
+      margin: 0;
+      color: #1b75bc;
+      font-size: 1.35rem;
+      line-height: 1.35;
+    }
+
+    .dropdown-icon {
+      flex: 0 0 auto;
+      color: #262261;
+      font-size: 1.2rem;
+      transition: transform 0.2s ease;
+    }
+
+    .article-toggle.active .dropdown-icon {
+      transform: rotate(180deg);
+    }
+
+    .article-toggle:hover h3 {
+      color: #262261;
+    }
+
+    .article-toggle:focus-visible {
+      outline: 2px solid #1b75bc;
+      outline-offset: 5px;
+    }
+
+    /* Dropdown content */
+
+    .article-content {
+      display: none;
+      padding-top: 16px;
+    }
+
+    .article-content.show {
+      display: block;
+    }
+
+    .article-body {
+      font-size: 0.93rem;
+      line-height: 1.75;
+    }
+
+    .article-body p {
+      margin: 0 0 12px;
+    }
+
+    .article-body a,
+    .notice a {
+      color: #1b75bc;
+    }
+
+    /* Status badges */
+
+    .status {
+      display: inline-block;
+      flex: 0 0 auto;
+      padding: 3px 11px;
+      border-radius: 20px;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .completed {
+      background: #6b7280;
+    }
+
+    .ongoing {
+      background: #1b75bc;
+    }
+
+    .new {
+      background: #16865c;
+    }
+
+    .closing-soon {
+      background: #d97706;
+    }
+
+    /* Notice box */
+
+    .notice {
+      margin-top: 18px;
+      padding: 16px 18px;
+      background: #eaf4fb;
+      border-left: 4px solid #1b75bc;
+      font-size: 0.9rem;
+    }
+
+    .notice p {
+      margin: 0 0 10px;
+    }
+
+    .notice p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      padding: 22px;
+      background: #f2f5fe;
+      color: #184e4c;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    footer strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #00043a;
+      font-size: 0.95rem;
+    }
+
+    footer p {
+      margin: 8px 0;
+    }
+
+    /* Mobile layout */
+
+    @media (max-width: 600px) {
+      .newsletter {
+        margin: 0;
+        border: 0;
+      }
+
+      main {
+        padding: 20px 16px;
+      }
+
+      .content-section > h2 {
+        margin-left: -16px;
+        margin-right: -16px;
+      }
+
+      .issue {
+        padding: 16px;
+        font-size: 1.2rem;
+      }
+
+      .article-heading {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .article-heading h3 {
+        flex: 1 1 100%;
+      }
+
+      .dropdown-icon {
+        margin-left: auto;
+      }
+    }
+  </style>
 
 </head>
 
@@ -751,6 +978,7 @@ export default function RSNAnnouncements() {
                         <div className="flex items-center justify-between border-b border-gray-200 bg-white rounded-t-lg px-2">
                             <div className="flex">
                                 {tabBtn("announcements", "Announcements", BookOpen)}
+                                {tabBtn("preview", "Preview & Export", Eye)}
                             </div>
                             <button
                                 onClick={() => setViewingRecordId(-1)}
