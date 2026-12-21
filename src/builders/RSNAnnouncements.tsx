@@ -427,12 +427,11 @@ function parseAnnouncementsItems(doc) {
         const bodyEl = block.querySelector('[data-f="body"]');
         if (bodyEl) convertEmailTablesToBullets(bodyEl);
         const body = bodyEl ? bodyEl.innerHTML.trim() : "";
-        const tagField = block.querySelector(`[data-field="awareness-tag-${id}"]`);
+        const tagField = block.querySelector(`[data-field="announcements-tag-${id}"]`);
         const tag = tagField ? tagField.querySelector("td")?.innerHTML.trim() || null : null;
         const status = block.getAttribute("data-status") || "";
         const statusColor = block.getAttribute("data-status-color") || "";
         const statusCustom = block.getAttribute("data-status-custom") || "";
-        const subItems = parseAwarenessSubItems(block);
         return { id, header, body, tag, status, statusColor, statusCustom, isPreset: false, subItems, docs };
     });
 }
@@ -685,9 +684,8 @@ export default function RSNAnnouncements() {
             setIssueTag(parsed.issueTag || issueTag);
             setItems(
                 parsed.items.map((it) =>
-                    makeAwarenessItem({
+                    makeItem({
                         ...it,
-                        subItems: (it.subItems || []).map((s) => makeAwarenessSubItem(s)),
                     })
                 )
             );
@@ -751,7 +749,7 @@ export default function RSNAnnouncements() {
                     <>
                         <div className="flex items-center justify-between border-b border-gray-200 bg-white rounded-t-lg px-2">
                             <div className="flex">
-                                {tabBtn("awareness", "Awareness", BookOpen)}
+                                {tabBtn("announcements", "Announcements", BookOpen)}
                             </div>
                             <button
                                 onClick={() => setViewingRecordId(-1)}
@@ -763,7 +761,7 @@ export default function RSNAnnouncements() {
 
                         <div className="bg-white rounded-b-lg border border-t-0 border-gray-200 p-4">
 
-                            {tab === "awareness" && (
+                            {tab === "announcements" && (
                                 <div className="space-y-4">
                                     {items.map((item, i) => (
                                         <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
@@ -778,7 +776,7 @@ export default function RSNAnnouncements() {
                                                     onMove={(index, dir) => move(items, setItems, index, dir)}
                                                     onRemove={() =>
                                                         confirmDelete({
-                                                            itemType: "awareness item",
+                                                            itemType: "announcements item",
                                                             itemName: item.header,
                                                             action: () =>
                                                                 setItems((prev) =>
@@ -848,7 +846,7 @@ export default function RSNAnnouncements() {
                                         onClick={() => setItems([...items, makeItem()])}
                                         className="flex items-center gap-1.5 text-sm text-indigo-700 font-medium hover:text-indigo-900"
                                     >
-                                        <Plus size={16} /> Add awareness item
+                                        <Plus size={16} /> Add anouncement item
                                     </button>
                                 </div>
                             )}
@@ -877,7 +875,7 @@ export default function RSNAnnouncements() {
                                     </div>
                                     {isEdited && !syncMessage && (
                                         <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mb-3">
-                                            Showing your manual edits. The Awareness / Training / Adoption tabs won't reflect this until you click <strong>Apply HTML changes to fields</strong> — text edits inside existing fields sync fine, but new blocks you hand-write from scratch won't be recognized.
+                                            Showing your manual edits. The Announcements tabs won't reflect this until you click <strong>Apply HTML changes to fields</strong> — text edits inside existing fields sync fine, but new blocks you hand-write from scratch won't be recognized.
                                         </p>
                                     )}
                                     {syncMessage && (
