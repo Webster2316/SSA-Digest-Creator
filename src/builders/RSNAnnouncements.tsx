@@ -665,7 +665,7 @@ function DocumentsField({
 export default function AIBulletinBuilder() {
     const [tab, setTab] = useState("awareness");
     const [issueTag, setIssueTag] = useState("Issue 04 | Sep 2026");
-    const [awarenessItems, setAwarenessItems] = useState(defaultAwarenessItems);
+    const [items, setItems] = useState(defaultItems);
     const [loaded, setLoaded] = useState(false);
     const [saveStatus, setSaveStatus] = useState("idle");
     const [copied, setCopied] = useState(false);
