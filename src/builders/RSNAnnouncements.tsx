@@ -35,7 +35,7 @@ function makeItem(overrides = {}) {
 const STATUS_PRESETS = {
     Ongoing: { label: "Ongoing", color: "#f59e0b" },
     Completed: { label: "Completed", color: "#10b981" },
-    ITP: { label: "Invitation to Participate", color: "#" },
+    ITP: { label: "Invitation to Participate", color:"#b172c2" },
     New: { label: "New", color: "#d6ce5a" },
     forNoting: { label: "For Noting", color: "#6b7280" },
 }
