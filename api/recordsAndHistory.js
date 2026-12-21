@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 const KEY_GROUPS = {
   weekly: ["ssa-digest-data"],
-  monthly: ["ai-bulletin-data", "training-bulletin-data", "events-builder-data"],
+  monthly: ["ai-bulletin-data", "training-bulletin-data", "events-builder-data", "rsn-bulletin-data"],
 };
 
 export default async function handler(req, res) {
