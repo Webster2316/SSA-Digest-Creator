@@ -35,11 +35,11 @@ function makeItem(overrides = {}) {
 const STATUS_PRESETS = {
     Ongoing: { label: "Ongoing", color: "#f59e0b" },
     Completed: { label: "Completed", color: "#10b981" },
-    ITP: { label: "Invitation to Participate", color:"#b172c2" },
+    ITP: { label: "Invitation to Participate", color: "#b172c2" },
     New: { label: "New", color: "#d6ce5a" },
     forNoting: { label: "For Noting", color: "#6b7280" },
 }
-const defaultAnnouncements  = () => [
+const defaultAnnouncements = () => [
     makeItem({
         title: "",
         status: "New",
@@ -339,23 +339,7 @@ function buildFullHTML({
     <style>
         /* Your new bulletin CSS goes here */
     </style>
-    <script>
-    document.querySelectorAll(".article-toggle").forEach((button) => {
 
-        button.addEventListener("click", () => {
-
-            const content = button.nextElementSibling;
-
-            const isOpen = content.classList.toggle("show");
-
-            button.classList.toggle("active", isOpen);
-
-            button.setAttribute("aria-expanded", isOpen);
-
-        });
-
-    });
-<\/script>
 </head>
 
 <body>
@@ -401,6 +385,23 @@ function buildFullHTML({
     <\/script>
 
 </body>
+<script>
+document.querySelectorAll(".article-toggle").forEach((button) => {
+
+    button.addEventListener("click", () => {
+
+        const content = button.nextElementSibling;
+
+        const isOpen = content.classList.toggle("show");
+
+        button.classList.toggle("active", isOpen);
+
+        button.setAttribute("aria-expanded", isOpen);
+
+    });
+
+});
+<\/script>
 </html>
 `;
 }
@@ -432,7 +433,7 @@ function parseAnnouncementsItems(doc) {
         const status = block.getAttribute("data-status") || "";
         const statusColor = block.getAttribute("data-status-color") || "";
         const statusCustom = block.getAttribute("data-status-custom") || "";
-        return { id, header, body, tag, status, statusColor, statusCustom, isPreset: false, subItems, docs };
+        return { id, title, body, tag, status, statusColor, statusCustom, isPreset: false, subItems, docs };
     });
 }
 
@@ -555,9 +556,9 @@ export default function RSNAnnouncements() {
                             setCollapsedItem(data.collapsedItem);
                         }
                         if (data.items) {
-                          setItems(
-                            data.items.map((it) => makeItem(it))
-                          );
+                            setItems(
+                                data.items.map((it) => makeItem(it))
+                            );
                         }
                         if (typeof data.rawHtmlEdit === "string") setRawHtmlEdit(data.rawHtmlEdit);
                     }
@@ -767,7 +768,7 @@ export default function RSNAnnouncements() {
                                         <div key={item.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
                                             <div className="flex justify-between items-center mb-2">
                                                 <span className="text-xs font-semibold text-indigo-700">
-                                                    {item.header.trim() || `Item ${i + 1} (untitled)`}
+                                                    {item.title.trim() || `Item ${i + 1} (untitled)`}
                                                     {item.isPreset && <span className="ml-2 text-gray-400 font-normal">(preset)</span>}
                                                 </span>
                                                 <MoveButtons
@@ -777,7 +778,7 @@ export default function RSNAnnouncements() {
                                                     onRemove={() =>
                                                         confirmDelete({
                                                             itemType: "announcements item",
-                                                            itemName: item.header,
+                                                            itemName: item.title,
                                                             action: () =>
                                                                 setItems((prev) =>
                                                                     prev.filter((x) => x.id !== item.id)
@@ -787,11 +788,15 @@ export default function RSNAnnouncements() {
                                                 />
                                             </div>
 
-                                            <Field label="Item block header">
+                                            <Field label="Announcement title">
                                                 <input
                                                     className={inputCls}
-                                                    value={item.header}
-                                                    onChange={(e) => updateItem(items, setItems, item.id, { header: e.target.value })}
+                                                    value={item.title}
+                                                    onChange={(e) =>
+                                                        updateItem(items, setItems, item.id, {
+                                                            title: e.target.value,
+                                                        })
+                                                    }
                                                 />
                                             </Field>
                                             <StatusBadgePicker
@@ -826,9 +831,9 @@ export default function RSNAnnouncements() {
                                                 onChange={(htmlVal) => updateItem(items, setItems, item.id, { tag: htmlVal })}
                                                 color="navy"
                                                 label="Add optional tag block"
-                                               />
-                                          
-                                    
+                                            />
+
+
                                         </div>
 
                                     ))}
