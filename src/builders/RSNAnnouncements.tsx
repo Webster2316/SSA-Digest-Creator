@@ -544,7 +544,7 @@ function buildFullHTML({
       }
 
       main {
-        padding: 20px 16px;
+        padding: 0 20px 16px;
       }
 
       .content-section > h2 {
@@ -952,7 +952,7 @@ export default function RSNAnnouncements() {
                             className="h-8 w-auto"
                         />
                         <h1 className="text-xl font-bold text-indigo-900">
-                            RSN Announcements Bulletin Builder
+                            Announcements Bulletin Builder
                         </h1>
                     </div>
 

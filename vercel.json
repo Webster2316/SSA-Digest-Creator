@@ -1,12 +1,13 @@
+
 {
-   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests;"
         },
         {
           "key": "X-Content-Type-Options",
@@ -20,8 +21,17 @@
     }
   ],
   "crons": [
-    {   "path": "/api/datamanagement?action=cleanup", "schedule": "0 16 2 * *" },
-    { "path": "/api/recordsAndHistory?type=archive&group=weekly", "schedule": "0 16 * * 5" },
-    { "path": "/api/recordsAndHistory?type=archive&group=monthly", "schedule": "0 16 3 * *" }
+    {
+      "path": "/api/datamanagement?action=cleanup",
+      "schedule": "0 16 2 * *"
+    },
+    {
+      "path": "/api/recordsAndHistory?type=archive&group=weekly",
+      "schedule": "0 16 * * 5"
+    },
+    {
+      "path": "/api/recordsAndHistory?type=archive&group=monthly",
+      "schedule": "0 16 3 * *"
+    }
   ]
 }
