@@ -747,7 +747,6 @@ export default function RSNAnnouncements() {
     const [syncMessage, setSyncMessage] = useState(null);
     const [viewingRecordId, setViewingRecordId] = useState(null);
     const { confirmDelete, deleteModal } = useConfirmDelete();
-    const [collapsedItem, setCollapsedItem] = useState<Record<string, boolean>>({});
     const [docModalTarget, setDocModalTarget] = useState<{
         type: "Item";
         id: string;
@@ -764,9 +763,6 @@ export default function RSNAnnouncements() {
                     const data = await res.json();
                     if (data) {
                         if (data.issueTag) setIssueTag(data.issueTag);
-                        if (data.collapsedItem) {
-                            setCollapsedItem(data.collapsedItem);
-                        }
                         if (data.items) {
                             setItems(
                                 data.items.map((it) => makeItem(it))
@@ -795,7 +791,6 @@ export default function RSNAnnouncements() {
                     body: JSON.stringify({
                         issueTag,
                         items,
-                        collapsedItem,
                         rawHtmlEdit,
                         builtHtml: html,
                     }),
@@ -817,17 +812,11 @@ export default function RSNAnnouncements() {
     }, [
         issueTag,
         items,
-        collapsedItem,
+
         rawHtmlEdit,
         loaded,
     ]);
 
-    const toggleCollapsed = (id: string) => {
-        setCollapsedItem((prev) => ({
-            ...prev,
-            [id]: !prev[id],
-        }));
-    };
     const move = (list, setList, index, dir) => {
         const arr = [...list];
         const target = index + dir;
