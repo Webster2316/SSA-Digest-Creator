@@ -5,7 +5,7 @@ import TagBlock, { renderTagBlockHTML } from "../shared/tagBlock";
 import MoveButtons from "../shared/moveButtons";
 import RecordsPanel from "../shared/recordsPanel";
 import RecordViewer from "../shared/recordViewer";
-import RichTextEditor from "../shared/richTextEditor";
+import RichTextEditor from "../shared/richTextEditorRsn";
 import { uid, esc, inputCls } from "../shared/utils";
 import DocumentUploadModal from "../shared/documentUploadModal";
 import useConfirmDelete from "../shared/useConfirmDelete";
@@ -1133,7 +1133,7 @@ export default function RSNAnnouncements() {
                             isOpen={docModalTarget !== null}
                             onClose={() => setDocModalTarget(null)}
                             onAdd={handleAddDocs}
-                            builderKey="ai-bulletin-data"
+                            builderKey="rsn-bulletin-data"
                         />
                         {deleteModal}
                     </>
