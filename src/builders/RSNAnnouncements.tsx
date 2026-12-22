@@ -612,28 +612,8 @@ function buildFullHTML({
 
     </div>
 
-    <script>
-        /* Your dropdown JavaScript goes here */
-    <\/script>
 
 </body>
-<script>
-document.querySelectorAll(".article-toggle").forEach((button) => {
-
-    button.addEventListener("click", () => {
-
-        const content = button.nextElementSibling;
-
-        const isOpen = content.classList.toggle("show");
-
-        button.classList.toggle("active", isOpen);
-
-        button.setAttribute("aria-expanded", isOpen);
-
-    });
-
-});
-<\/script>
 </html>
 `;
 }
