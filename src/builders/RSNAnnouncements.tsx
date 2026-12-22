@@ -5,7 +5,7 @@ import TagBlock, { renderTagBlockHTML } from "../shared/tagBlock";
 import MoveButtons from "../shared/moveButtons";
 import RecordsPanel from "../shared/recordsPanel";
 import RecordViewer from "../shared/recordViewer";
-import RichTextEditor from "../shared/richTextEditorRsn";
+import RichTextEditor from "../shared/RichTextEditorRsn";
 import { uid, esc, inputCls } from "../shared/utils";
 import DocumentUploadModal from "../shared/documentUploadModal";
 import useConfirmDelete from "../shared/useConfirmDelete";
