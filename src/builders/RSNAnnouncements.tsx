@@ -274,7 +274,6 @@ function buildAnnouncementHTML(item) {
                 </div>
 
                 ${noticeHTML}
-                ${docsHTML}
             </div>
 
         </article>
