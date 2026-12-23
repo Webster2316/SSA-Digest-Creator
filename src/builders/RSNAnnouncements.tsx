@@ -7,7 +7,6 @@ import RecordsPanel from "../shared/recordsPanel";
 import RecordViewer from "../shared/recordViewer";
 import RichTextEditor from "../shared/RichTextEditorRsn";
 import { uid, esc, inputCls } from "../shared/utils";
-import DocumentUploadModal from "../shared/documentUploadModal";
 import useConfirmDelete from "../shared/useConfirmDelete";
 
 
@@ -260,7 +259,6 @@ function buildAnnouncementHTML(item) {
             `
             : "";
 
-    const docsHTML = renderDocumentsHTML(item.docs || []);
 
     return `
         <article class="content-card" data-id="${esc(item.id)}">
@@ -283,27 +281,7 @@ function buildAnnouncementHTML(item) {
     `;
 }
 
-function renderDocumentsHTML(docs = []) {
-    if (!docs.length) return "";
 
-    return `
-<div data-f="docs" style="margin:8px 0 12px 0;">
-  ${docs
-            .map(
-                (doc) => `
-<p style="margin:0 0 4px 0;font-family:${FONT};font-size:13px;line-height:20px;">
-  <a
-    href="${esc(doc.url)}"
-    target="_blank"
-    style="color:#1b75bc;text-decoration:underline;"
-  >
-    ${esc(doc.label)}
-  </a>
-</p>`
-            )
-            .join("")}
-</div>`;
-}
 function buildFullHTML({
     issueTag,
     items,
@@ -655,24 +633,10 @@ footer p {
 `;
 }
 // ---------- parse hand-edited HTML back into state ----------
-function parseDocuments(block) {
-    const docsEl = block.querySelector('[data-f="docs"]');
-
-    if (!docsEl) return [];
-
-    return Array.from(
-        docsEl.querySelectorAll("a")
-    ).map((a) => ({
-        label: a.textContent?.trim() || "",
-        url: a.getAttribute("href") || "",
-    }));
-}
-
 
 function parseAnnouncementsItems(doc) {
     return Array.from(doc.querySelectorAll('[data-block="announcements-item"]')).map((block) => {
         const id = block.getAttribute("data-id") || uid();
-        const docs = parseDocuments(block);
         const header = block.querySelector('[data-f="header"]')?.textContent.trim() || "";
         const bodyEl = block.querySelector('[data-f="body"]');
         if (bodyEl) convertEmailTablesToBullets(bodyEl);
@@ -701,76 +665,7 @@ function parseHtmlToState(htmlStr) {
 
     };
 }
-function DocumentsField({
-    docs = [],
-    onChange,
-    onAdd,
-}) {
-    return (
-        <Field label="Documents">
-            <div className="space-y-2">
-                {docs.map((doc, index) => (
-                    <div
-                        key={index}
-                        className="flex gap-2 items-center"
-                    >
-                        <input
-                            className={inputCls}
-                            placeholder="Document name"
-                            value={doc.label || ""}
-                            onChange={(e) =>
-                                onChange(
-                                    docs.map((d, i) =>
-                                        i === index
-                                            ? { ...d, label: e.target.value }
-                                            : d
-                                    )
-                                )
-                            }
-                        />
 
-                        <input
-                            className={inputCls}
-                            placeholder="Document URL"
-                            value={doc.url || ""}
-                            onChange={(e) =>
-                                onChange(
-                                    docs.map((d, i) =>
-                                        i === index
-                                            ? { ...d, url: e.target.value }
-                                            : d
-                                    )
-                                )
-                            }
-                        />
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                onChange(
-                                    docs.filter((_, i) => i !== index)
-                                )
-                            }
-                            className="p-1.5 text-red-500 hover:bg-red-50 rounded"
-                            title="Remove document"
-                        >
-                            <Trash2 size={15} />
-                        </button>
-                    </div>
-                ))}
-
-                <button
-                    type="button"
-                    onClick={onAdd}
-                    className="text-xs text-indigo-700 font-medium flex items-center gap-1"
-                >
-                    <Plus size={13} />
-                    Add Document
-                </button>
-            </div>
-        </Field>
-    );
-}
 // ---------- main component ----------
 
 export default function RSNAnnouncements() {
@@ -1048,23 +943,7 @@ export default function RSNAnnouncements() {
                                                     onChange={(htmlVal) => updateItem(items, setItems, item.id, { body: htmlVal })}
                                                 />
                                             </Field>
-                                            <DocumentsField
-                                                docs={item.docs || []}
-                                                onChange={(docs) =>
-                                                    updateItem(
-                                                        items,
-                                                        setItems,
-                                                        item.id,
-                                                        { docs }
-                                                    )
-                                                }
-                                                onAdd={() =>
-                                                    setDocModalTarget({
-                                                        type: "Item",
-                                                        id: item.id,
-                                                    })
-                                                }
-                                            />
+                     
                                             <TagBlock
                                                 value={item.tag}
                                                 onChange={(htmlVal) => updateItem(items, setItems, item.id, { tag: htmlVal })}
@@ -1135,12 +1014,7 @@ export default function RSNAnnouncements() {
                                 </div>
                             )}
                         </div>
-                        <DocumentUploadModal
-                            isOpen={docModalTarget !== null}
-                            onClose={() => setDocModalTarget(null)}
-                            onAdd={handleAddDocs}
-                            builderKey="rsn-bulletin-data"
-                        />
+                 
                         {deleteModal}
                     </>
                 ) : viewingRecordId === -1 ? (
