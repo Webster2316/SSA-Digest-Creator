@@ -12,6 +12,7 @@ import Sponsorships from "./builders/Sponsors";
 import Buttons from "./builders/confirmationBtn"; 
 import Announcements from "./builders/RSNAnnouncements";
 import Meetings from "./builders/MeetingsDigest";
+import Collabtab from "./collaboration/collabTest"
 
 type BuilderKey = "weeklyDigest" | "trainingBulletin" | "AIBulletin" | "events" | "dataManagement" | "postBuilder" | "adminBrief" | "sponsors" | "buttons" | "announcements" | "meetings";
 const builders: { key: BuilderKey; label: string; icon: any }[] = [
@@ -134,6 +135,7 @@ useEffect(() => {
         {builder === "sponsors" && <Sponsorships />} 
         {builder === "announcements" && <Announcements />} 
         {builder === "meetings" && <Meetings />} 
+        {<Collabtab />} 
      
       </div>
     </div>
