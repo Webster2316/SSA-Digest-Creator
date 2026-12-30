@@ -1,3 +1,8 @@
+
+import { HocuspocusProvider } from "@hocuspocus/provider";
+
+const COLLABORATION_URL = "ws://localhost:1234";
+
 export function createCollaborationProvider(documentName: string) {
     const provider = new HocuspocusProvider({
         url: COLLABORATION_URL,
