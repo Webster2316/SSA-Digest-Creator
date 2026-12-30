@@ -1,5 +1,5 @@
 export function createCollaborationProvider(documentName: string) {
-    const provider = new HocuspoucsProvider({
+    const provider = new HocuspocusProvider({
         url: COLLABORATION_URL,
         name: documentName,
     });

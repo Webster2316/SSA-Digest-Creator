@@ -135,7 +135,7 @@ useEffect(() => {
         {builder === "sponsors" && <Sponsorships />} 
         {builder === "announcements" && <Announcements />} 
         {builder === "meetings" && <Meetings />} 
-        {<Collabtab />} 
+      <Collabtab /> 
      
       </div>
     </div>
