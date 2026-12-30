@@ -4,7 +4,7 @@ export function createCollaborationProvider(documentName: string) {
         name: documentName, 
     });
 
-    //comment
+
 
     provider.on("connect", () => {
         console.log(`Connected to collaboration document: ${documentName}`);
