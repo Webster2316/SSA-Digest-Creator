@@ -14,5 +14,6 @@ export default function CollaborationTest() {
         <div className="p-3">
             Collaboration connection test. Check your browser console.
         </div>
+        
     );
-}
+} 

@@ -1,8 +1,10 @@
 export function createCollaborationProvider(documentName: string) {
     const provider = new HocuspocusProvider({
         url: COLLABORATION_URL,
-        name: documentName,
+        name: documentName, 
     });
+
+    //comment
 
     provider.on("connect", () => {
         console.log(`Connected to collaboration document: ${documentName}`);
